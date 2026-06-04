@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สต็อกแม่บ้าน 🏠</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Kanit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ⚙️  ตั้งค่า CLIENT ID ของคุณที่นี่
+   ดูวิธีสร้างที่แท็บ "วิธีตั้งค่า" ในแอป
+   ============================================================ */
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green2:#0F6E56;--green3:#085041;
+  --green-bg:#E1F5EE;--green-mid:#9FE1CB;
+  --amber:#EF9F27;--amber-bg:#FAEEDA;
+  --red:#E24B4A;--red-bg:#FCEBEB;
+  --blue:#378ADD;--blue-bg:#E6F1FB;
+  --gray:#888780;--gray-bg:#F1EFE8;--gray2:#5F5E5A;
+  --bg:#F7F6F1;--card:#fff;--border:#E0DDD5;
+  --text:#2C2C2A;--muted:#888780;
+  --radius:12px;--radius-sm:8px;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;background:linear-gradient(135deg,#E1F5EE 0%,#F7F6F1 50%,#E6F1FB 100%)}
+.login-card{background:var(--card);border-radius:20px;padding:3rem 2.5rem;max-width:440px;width:100%;box-shadow:0 4px 40px rgba(0,0,0,0.08);border:1px solid var(--border)}
+.login-icon{font-size:3.5rem;margin-bottom:1rem}
+.login-card h1{font-family:'Kanit',sans-serif;font-size:1.6rem;color:var(--green3);margin-bottom:0.5rem}
+.login-card p{color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:2rem}
+.setup-note{background:var(--amber-bg);border:1px solid #FAC775;border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:0.85rem;text-align:left;line-height:1.7}
+.setup-note strong{color:#633806}
+.client-id-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:0.875rem;margin-bottom:1rem;color:var(--text);transition:border 0.2s}
+.client-id-input:focus{outline:none;border-color:var(--green)}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;background:#4285F4;color:white;border:none;border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:background 0.2s}
+.btn-google:hover{background:#3367D6}
+.btn-google svg{flex-shrink:0}
+.free-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-bg);color:var(--green3);border-radius:20px;padding:4px 12px;font-size:0.8rem;font-weight:500;margin-top:1.5rem}
+
+/* ===== APP LAYOUT ===== */
+#app{display:none;min-height:100vh}
+.topbar{background:var(--green3);color:white;padding:0 1.5rem;height:58px;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Kanit',sans-serif;font-size:1.1rem;flex:1}
+.topbar-user{font-size:0.8rem;opacity:0.75}
+.btn-logout{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:6px;padding:5px 12px;font-size:0.8rem;cursor:pointer;font-family:'Sarabun',sans-serif}
+.btn-logout:hover{background:rgba(255,255,255,0.25)}
+.btn-save{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:white;border-radius:6px;padding:5px 14px;font-size:0.85rem;cursor:pointer;font-family:'Sarabun',sans-serif;display:flex;align-items:center;gap:6px}
+.btn-save:hover{background:rgba(255,255,255,0.3)}
+.btn-save.saving{opacity:0.7;cursor:default}
+
+.container{max-width:960px;margin:0 auto;padding:1.5rem}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.stat-n{font-family:'Kanit',sans-serif;font-size:1.8rem;font-weight:600;line-height:1}
+.stat-l{font-size:0.75rem;color:var(--muted);margin-top:4px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;background:#E8E6E0;padding:4px;border-radius:10px;margin-bottom:1.25rem;width:fit-content}
+.tab{padding:7px 18px;border-radius:7px;cursor:pointer;font-size:0.875rem;border:none;background:transparent;font-family:'Sarabun',sans-serif;color:var(--muted);transition:all 0.15s}
+.tab.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.search{flex:1;min-width:200px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:0.9rem;background:var(--card);color:var(--text)}
+.search:focus{outline:none;border-color:var(--green)}
+.btn{padding:8px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;font-family:'Sarabun',sans-serif;font-size:0.875rem;background:var(--card);color:var(--text);transition:all 0.15s}
+.btn:hover{background:#F0EDE8}
+.btn.primary{background:var(--green);color:white;border-color:var(--green)}
+.btn.primary:hover{background:var(--green2)}
+.btn.sm{padding:5px 11px;font-size:0.8rem}
+.btn.danger{background:var(--red-bg);color:var(--red);border-color:#F09595}
+
+/* cat chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.chip{padding:4px 12px;border-radius:20px;font-size:0.8rem;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all 0.15s}
+.chip.active{background:var(--green);color:white;border-color:var(--green)}
+
+/* table */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:0.875rem}
+th{background:#F4F2EC;padding:10px 14px;text-align:left;font-weight:500;color:var(--muted);font-size:0.78rem;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid #F0EDE8;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF7}
+.item-name{font-weight:500}
+.item-note{font-size:0.75rem;color:var(--muted)}
+.cat-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:0.73rem;background:var(--gray-bg);color:var(--gray2)}
+
+/* badges */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:500}
+.badge.ok{background:var(--green-bg);color:var(--green3)}
+.badge.low{background:var(--amber-bg);color:#633806}
+.badge.out{background:var(--red-bg);color:#791F1F}
+
+/* qty ctrl */
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qbtn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--card)}
+.qbtn:hover{background:#F0EDE8}
+.qnum{min-width:40px;text-align:center;font-weight:500;font-size:0.875rem}
+
+/* log */
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #F0EDE8}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.log-dot.add{background:var(--green)}
+.log-dot.use{background:var(--amber)}
+.log-dot.remove{background:var(--red)}
+.log-body{flex:1}
+.log-main{font-size:0.875rem}
+.log-note{font-size:0.78rem;color:var(--muted)}
+.log-time{font-size:0.75rem;color:var(--muted);flex-shrink:0}
+
+/* guide */
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.guide-step{display:flex;gap:12px;margin-bottom:1.25rem;align-items:flex-start}
+.guide-num{width:28px;height:28px;border-radius:50%;background:var(--green);color:white;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.85rem;flex-shrink:0}
+.guide-content strong{display:block;margin-bottom:3px}
+.guide-content p,.guide-content code{font-size:0.85rem;color:var(--muted);line-height:1.6}
+code{background:#F0EDE8;padding:1px 6px;border-radius:4px;font-size:0.82rem;color:var(--text)}
+.info-box{border-radius:10px;padding:1rem;margin-top:1rem;font-size:0.85rem;line-height:1.7}
+.info-box.green{background:var(--green-bg);border:1px solid var(--green-mid)}
+.info-box.amber{background:var(--amber-bg);border:1px solid #FAC775;color:#633806}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem}
+.modal{background:var(--card);border-radius:16px;padding:1.5rem;width:min(440px,100%);max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Kanit',sans-serif;font-size:1.1rem;margin-bottom:1.25rem}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:0.9rem;color:var(--text);background:var(--card)}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--green)}
+.fg textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+/* empty */
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* toast */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#2C2C2A;color:white;padding:10px 18px;border-radius:10px;font-size:0.875rem;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+#toast.show{opacity:1}
+
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .form-row{grid-template-columns:1fr}
+  .topbar-user{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">🏠</div>
+    <h1>สต็อกแม่บ้าน</h1>
+    <p>แอปจัดการสต็อกอุปกรณ์ทำความสะอาด<br>บันทึกข้อมูลใน Google Drive ของคุณ<br><strong>ฟรี — ไม่มีค่าใช้จ่าย</strong></p>
+
+    <div class="setup-note">
+      <strong>⚠️ ก่อนใช้งานครั้งแรก:</strong><br>
+      กรอก Google OAuth Client ID ด้านล่าง<br>
+      ดูวิธีสร้างได้ที่แท็บ <em>"วิธีตั้งค่า"</em> หลัง login<br>
+      หรือกด <strong>ทดลองใช้โดยไม่ต้อง login</strong> เพื่อดูตัวอย่าง
+    </div>
+
+    <input type="text" class="client-id-input" id="client-id-input"
+      placeholder="ใส่ Google OAuth Client ID (xxxx.apps.googleusercontent.com)"
+      value="">
+
+    <button class="btn-google" onclick="startLogin()">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <path fill="white" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="white" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="white" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="white" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Login ด้วย Google Account
+    </button>
+
+    <br>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="demoMode()">ทดลองใช้โดยไม่ต้อง login (Demo)</button>
+
+    <div class="free-badge">✅ ข้อมูลเก็บใน Drive ของคุณ ฟรี 15 GB</div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="topbar">
+    <span style="font-size:1.4rem">🏠</span>
+    <span class="topbar-title">สต็อกอุปกรณ์แม่บ้าน</span>
+    <span class="topbar-user" id="user-name"></span>
+    <button class="btn-save" id="save-btn" onclick="saveToGoogleDrive()">
+      <span id="save-icon">💾</span> บันทึกไป Drive
+    </button>
+    <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+  </div>
+
+  <div class="container">
+    <!-- stats -->
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">รายการทั้งหมด</div></div>
+      <div class="stat"><div class="stat-n" id="s-ok" style="color:var(--green)">0</div><div class="stat-l">ปกติ</div></div>
+      <div class="stat"><div class="stat-n" id="s-low" style="color:var(--amber)">0</div><div class="stat-l">ใกล้หมด</div></div>
+      <div class="stat"><div class="stat-n" id="s-out" style="color:var(--red)">0</div><div class="stat-l">หมดแล้ว</div></div>
+    </div>
+
+    <!-- tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('stock',this)">📦 สต็อกสินค้า</button>
+      <button class="tab" onclick="switchTab('log',this)">📋 ประวัติ</button>
+      <button class="tab" onclick="switchTab('guide',this)">📖 วิธีตั้งค่า Drive</button>
+    </div>
+
+    <!-- STOCK TAB -->
+    <div id="tab-stock">
+      <div class="toolbar">
+        <input class="search" type="text" id="search-box" placeholder="🔍 ค้นหาสินค้า..." oninput="renderTable()">
+        <button class="btn primary" onclick="openAddModal()">+ เพิ่มสินค้า</button>
+      </div>
+      <div class="chips" id="cat-chips"></div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อสินค้า</th>
+              <th>หมวด</th>
+              <th>จำนวนคงเหลือ</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LOG TAB -->
+    <div id="tab-log" style="display:none">
+      <div class="table-card" id="log-list"></div>
+    </div>
+
+    <!-- GUIDE TAB -->
+    <div id="tab-guide" style="display:none">
+      <div class="guide-card">
+        <h2 style="font-family:'Kanit';margin-bottom:1.25rem">🔧 วิธีสร้าง Google OAuth Client ID (ฟรี)</h2>
+
+        <div class="guide-step">
+          <div class="guide-num">1</div>
+          <div class="guide-content">
+            <strong>ไปที่ Google Cloud Console</strong>
+            <p>เปิด <code>console.cloud.google.com</code> แล้ว login ด้วย Google Account ที่ต้องการใช้</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">2</div>
+          <div class="guide-content">
+            <strong>สร้าง Project ใหม่</strong>
+            <p>กด "Select a project" → "New Project" → ตั้งชื่อ เช่น <code>StockMaebaan</code> → Create</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">3</div>
+          <div class="guide-content">
+            <strong>เปิด Google Drive API</strong>
+            <p>ไปที่ "APIs & Services" → "Enable APIs" → ค้นหา <code>Google Drive API</code> → Enable</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">4</div>
+          <div class="guide-content">
+            <strong>ตั้งค่า OAuth Consent Screen</strong>
+            <p>"APIs & Services" → "OAuth consent screen" → เลือก <code>External</code> → กรอกชื่อแอป → Save</p>
+            <p>ที่หน้า Scopes → Add scope → เพิ่ม <code>.../auth/drive.file</code> → Save</p>
+            <p>ที่หน้า Test users → Add users → ใส่ email ของคุณ</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">5</div>
+          <div class="guide-content">
+            <strong>สร้าง OAuth Client ID</strong>
+            <p>"APIs & Services" → "Credentials" → "Create Credentials" → "OAuth Client ID"</p>
+            <p>Application type: <code>Web application</code></p>
+            <p>Authorized JavaScript origins: เพิ่ม URL ที่คุณเปิดไฟล์นี้ เช่น <code>http://localhost</code> หรือ <code>file://</code> หรือ URL จริงถ้า host บน web server</p>
+            <p>กด Create → คัดลอก <strong>Client ID</strong></p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-num">6</div>
+          <div class="guide-content">
+            <strong>ใส่ Client ID ในแอป</strong>
+            <p>กลับไปหน้า Login → วาง Client ID ในช่องด้านบน → กด Login ด้วย Google</p>
+            <p>หรือแก้ไขตรงในไฟล์ HTML บรรทัด <code>value=""</code> ใส่ Client ID ตรงนั้นได้เลย</p>
+          </div>
+        </div>
+
+        <div class="info-box green">
+          ✅ ข้อมูลจะถูกบันทึกเป็นไฟล์ <strong>stock-maebaan.json</strong> ใน Google Drive ของคุณ<br>
+          ✅ Drive ฟรี 15 GB — สำหรับข้อมูลนี้ใช้ไม่ถึง 1 MB<br>
+          ✅ เข้าถึงได้จากทุกอุปกรณ์ที่ login Google Account เดียวกัน<br>
+          ✅ ไม่มีค่าเช่า server ไม่มีค่า subscription
+        </div>
+        <div class="info-box amber" style="margin-top:10px">
+          ⚠️ ถ้าเปิดไฟล์จาก <code>file://</code> บน Chrome อาจต้องรันผ่าน local server เล็กน้อย<br>
+          วิธีง่ายที่สุด: ติดตั้ง VS Code + Live Server extension แล้วเปิดไฟล์นี้
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="modal-add" style="display:none" onclick="if(event.target===this)closeAdd()">
+  <div class="modal">
+    <h2>➕ เพิ่มสินค้าใหม่</h2>
+    <div class="fg"><label>ชื่อสินค้า *</label><input id="f-name" placeholder="เช่น น้ำยาล้างจาน"></div>
+    <div class="form-row">
+      <div class="fg"><label>หมวดหมู่</label>
+        <select id="f-cat">
+          <option>ทำความสะอาด</option><option>ซักผ้า</option>
+          <option>ห้องน้ำ</option><option>ครัว</option><option>อื่นๆ</option>
+        </select>
+      </div>
+      <div class="fg"><label>หน่วย</label>
+        <select id="f-unit">
+          <option>ชิ้น</option><option>ขวด</option><option>ถุง</option>
+          <option>แพ็ค</option><option>กล่อง</option><option>ลิตร</option><option>กก.</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>จำนวนปัจจุบัน *</label><input type="number" id="f-qty" min="0" placeholder="0"></div>
+      <div class="fg"><label>จำนวนขั้นต่ำ (แจ้งเตือน)</label><input type="number" id="f-min" min="1" value="2" placeholder="2"></div>
+    </div>
+    <div class="fg"><label>หมายเหตุ</label><input id="f-note" placeholder="ไม่บังคับ"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAdd()">ยกเลิก</button>
+      <button class="btn primary" onclick="addItem()">เพิ่มสินค้า</button>
+    </div>
+  </div>
+</div>
+
+<!-- USE MODAL -->
+<div class="overlay" id="modal-use" style="display:none" onclick="if(event.target===this)closeUse()">
+  <div class="modal">
+    <h2>✂️ ตัดสต็อก: <span id="u-name"></span></h2>
+    <div style="background:var(--gray-bg);border-radius:8px;padding:0.75rem;margin-bottom:1rem;font-size:0.875rem">
+      คงเหลือ: <strong id="u-current"></strong>
+    </div>
+    <div class="fg"><label>จำนวนที่ใช้</label><input type="number" id="u-qty" min="1" value="1"></div>
+    <div class="fg"><label>หมายเหตุ (สาเหตุที่ใช้)</label><input id="u-note" placeholder="เช่น ซักผ้า, ทำความสะอาดห้อง"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeUse()">ยกเลิก</button>
+      <button class="btn primary" onclick="confirmUse()">ยืนยันตัดสต็อก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+/* ================================================================
+   CONFIG — ผู้ใช้สามารถแก้ไข CLIENT_ID ตรงนี้ได้
+   ================================================================ */
+let CLIENT_ID = '';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const FILE_NAME = 'stock-maebaan.json';
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let accessToken = null;
+let driveFileId = null;
+let isDemoMode = false;
+let currentUseId = null;
+let catFilter = 'ทั้งหมด';
+let nextId = 100;
+
+let items = [];
+let logs = [];
+
+const DEMO_ITEMS = [
+  {id:1,name:'น้ำยาล้างจาน',cat:'ครัว',qty:3,minQty:2,unit:'ขวด',note:''},
+  {id:2,name:'น้ำยาซักผ้า',cat:'ซักผ้า',qty:1,minQty:2,unit:'ขวด',note:'ใกล้หมด'},
+  {id:3,name:'ไม้กวาด',cat:'ทำความสะอาด',qty:2,minQty:1,unit:'ชิ้น',note:''},
+  {id:4,name:'กระดาษทิชชู่',cat:'ห้องน้ำ',qty:0,minQty:3,unit:'แพ็ค',note:''},
+  {id:5,name:'น้ำยาล้างห้องน้ำ',cat:'ห้องน้ำ',qty:4,minQty:1,unit:'ขวด',note:''},
+  {id:6,name:'ถุงขยะ',cat:'อื่นๆ',qty:5,minQty:2,unit:'ถุง',note:''},
+];
+const DEMO_LOGS = [
+  {id:1,type:'add',item:'น้ำยาล้างจาน',qty:2,note:'ซื้อเพิ่ม',time:fmtTime(new Date(Date.now()-86400000*2))},
+  {id:2,type:'use',item:'น้ำยาซักผ้า',qty:1,note:'ซักผ้าวันจันทร์',time:fmtTime(new Date(Date.now()-86400000))},
+  {id:3,type:'use',item:'ถุงขยะ',qty:1,note:'ทิ้งขยะ',time:fmtTime(new Date())},
+];
+
+/* ================================================================
+   AUTH
+   ================================================================ */
+function startLogin(){
+  CLIENT_ID = document.getElementById('client-id-input').value.trim();
+  if(!CLIENT_ID){
+    showToast('⚠️ กรุณาใส่ Google Client ID ก่อน');
+    return;
+  }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: handleToken,
+  });
+  client.requestAccessToken();
+}
+
+function handleToken(resp){
+  if(resp.error){ showToast('❌ Login ล้มเหลว: '+resp.error); return; }
+  accessToken = resp.access_token;
+  fetchUserInfo();
+}
+
+async function fetchUserInfo(){
+  try{
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{
+      headers:{Authorization:'Bearer '+accessToken}
+    });
+    const u = await r.json();
+    document.getElementById('user-name').textContent = u.name || u.email;
+    showApp();
+    await loadFromDrive();
+  }catch(e){
+    showToast('❌ ไม่สามารถดึงข้อมูล user ได้');
+  }
+}
+
+function demoMode(){
+  isDemoMode = true;
+  items = JSON.parse(JSON.stringify(DEMO_ITEMS));
+  logs = JSON.parse(JSON.stringify(DEMO_LOGS));
+  document.getElementById('user-name').textContent = 'Demo Mode';
+  document.getElementById('save-btn').innerHTML = '⚠️ Demo (ไม่ได้บันทึก)';
+  showApp();
+  render();
+}
+
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+function logout(){
+  if(!confirm('ออกจากระบบ?')) return;
+  accessToken = null; driveFileId = null; isDemoMode = false;
+  items=[]; logs=[];
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+/* ================================================================
+   GOOGLE DRIVE
+   ================================================================ */
+async function loadFromDrive(){
+  showToast('⏳ กำลังโหลดข้อมูลจาก Drive...');
+  try{
+    // ค้นหาไฟล์
+    const q = encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`,{
+      headers:{Authorization:'Bearer '+accessToken}
+    });
+    const data = await r.json();
+
+    if(data.files && data.files.length>0){
+      driveFileId = data.files[0].id;
+      // ดาวน์โหลดเนื้อหา
+      const fr = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{
+        headers:{Authorization:'Bearer '+accessToken}
+      });
+      const content = await fr.json();
+      items = content.items || [];
+      logs = content.logs || [];
+      nextId = content.nextId || (items.length+1)*10;
+      showToast('✅ โหลดข้อมูลจาก Drive แล้ว ('+items.length+' รายการ)');
+    } else {
+      items = JSON.parse(JSON.stringify(DEMO_ITEMS));
+      logs = JSON.parse(JSON.stringify(DEMO_LOGS));
+      nextId = 50;
+      showToast('📝 เริ่มต้นด้วยข้อมูลตัวอย่าง (กด บันทึก เพื่อสร้างไฟล์ใน Drive)');
+    }
+    render();
+  }catch(e){
+    showToast('❌ โหลดข้อมูลไม่ได้: '+e.message);
+    items=[]; logs=[]; render();
+  }
+}
+
+async function saveToGoogleDrive(){
+  if(isDemoMode){ showToast('⚠️ Demo Mode — login ด้วย Google เพื่อบันทึกจริง'); return; }
+  if(!accessToken){ showToast('❌ ยังไม่ได้ login'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.classList.add('saving');
+  btn.innerHTML = '<span class="spinner"></span> กำลังบันทึก...';
+
+  try{
+    const body = JSON.stringify({items, logs, nextId, savedAt: new Date().toISOString()});
+    const blob = new Blob([body],{type:'application/json'});
+
+    if(driveFileId){
+      // อัปเดตไฟล์เดิม
+      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{
+        method:'PATCH',
+        headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},
+        body: blob
+      });
+    } else {
+      // สร้างไฟล์ใหม่
+      const meta = JSON.stringify({name:FILE_NAME,mimeType:'application/json'});
+      const form = new FormData();
+      form.append('metadata',new Blob([meta],{type:'application/json'}));
+      form.append('file',blob);
+      const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{
+        method:'POST',
+        headers:{Authorization:'Bearer '+accessToken},
+        body: form
+      });
+      const d = await r.json();
+      driveFileId = d.id;
+    }
+    showToast('✅ บันทึกไป Google Drive แล้ว');
+  }catch(e){
+    showToast('❌ บันทึกไม่สำเร็จ: '+e.message);
+  } finally {
+    btn.classList.remove('saving');
+    btn.innerHTML = '<span>💾</span> บันทึกไป Drive';
+  }
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function render(){
+  renderStats();
+  renderCatChips();
+  renderTable();
+  renderLog();
+}
+
+function renderStats(){
+  const total=items.length;
+  const ok=items.filter(i=>getStatus(i)==='ok').length;
+  const low=items.filter(i=>getStatus(i)==='low').length;
+  const out=items.filter(i=>getStatus(i)==='out').length;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-ok').textContent=ok;
+  document.getElementById('s-low').textContent=low;
+  document.getElementById('s-out').textContent=out;
+}
+
+function renderCatChips(){
+  const cats=['ทั้งหมด','ทำความสะอาด','ซักผ้า','ห้องน้ำ','ครัว','อื่นๆ'];
+  const el=document.getElementById('cat-chips');
+  el.innerHTML=cats.map(c=>`<button class="chip ${catFilter===c?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+
+function setCat(c){ catFilter=c; renderCatChips(); renderTable(); }
+
+function renderTable(){
+  const search=document.getElementById('search-box').value.toLowerCase();
+  const filtered=items.filter(i=>{
+    const ms=i.name.toLowerCase().includes(search);
+    const mc=catFilter==='ทั้งหมด'||i.cat===catFilter;
+    return ms&&mc;
+  });
+
+  const tbody=document.getElementById('stock-body');
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty">ไม่พบสินค้า</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map(item=>{
+    const s=getStatus(item);
+    const sLabel={ok:'ปกติ',low:'ใกล้หมด',out:'หมดแล้ว'}[s];
+    return `<tr>
+      <td><div class="item-name">${esc(item.name)}</div>${item.note?`<div class="item-note">${esc(item.note)}</div>`:''}</td>
+      <td><span class="cat-tag">${esc(item.cat)}</span></td>
+      <td>
+        <div class="qty-ctrl">
+          <button class="qbtn" onclick="adjQty(${item.id},-1)">−</button>
+          <span class="qnum">${item.qty} ${esc(item.unit)}</span>
+          <button class="qbtn" onclick="adjQty(${item.id},1)">+</button>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">ขั้นต่ำ ${item.minQty} ${esc(item.unit)}</div>
+      </td>
+      <td><span class="badge ${s}">${sLabel}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm" onclick="openUseModal(${item.id})">ตัดสต็อก</button>
+          <button class="btn sm danger" onclick="deleteItem(${item.id})">ลบ</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLog(){
+  const el=document.getElementById('log-list');
+  if(logs.length===0){el.innerHTML='<div class="empty">ยังไม่มีประวัติ</div>';return;}
+  el.innerHTML=logs.map(l=>`
+    <div class="log-item">
+      <div class="log-dot ${l.type}"></div>
+      <div class="log-body">
+        <div class="log-main"><strong>${esc(l.item)}</strong> ${l.type==='add'?'+'+l.qty:'-'+l.qty} ${l.unit||''}</div>
+        ${l.note?`<div class="log-note">${esc(l.note)}</div>`:''}
+      </div>
+      <div class="log-time">${l.time}</div>
+    </div>`).join('');
+}
+
+/* ================================================================
+   ACTIONS
+   ================================================================ */
+function getStatus(item){
+  if(item.qty===0) return 'out';
+  if(item.qty<item.minQty) return 'low';
+  return 'ok';
+}
+
+function adjQty(id,delta){
+  const item=items.find(i=>i.id===id);
+  if(!item) return;
+  item.qty=Math.max(0,item.qty+delta);
+  addLog(delta>0?'add':'use',item,Math.abs(delta),'ปรับจำนวน');
+  render();
+}
+
+function deleteItem(id){
+  if(!confirm('ลบรายการนี้?')) return;
+  items=items.filter(i=>i.id!==id);
+  render();
+}
+
+function openAddModal(){
+  document.getElementById('f-name').value='';
+  document.getElementById('f-qty').value='';
+  document.getElementById('f-min').value='2';
+  document.getElementById('f-note').value='';
+  document.getElementById('modal-add').style.display='flex';
+  setTimeout(()=>document.getElementById('f-name').focus(),100);
+}
+function closeAdd(){ document.getElementById('modal-add').style.display='none'; }
+
+function addItem(){
+  const name=document.getElementById('f-name').value.trim();
+  const qty=parseInt(document.getElementById('f-qty').value)||0;
+  if(!name){ showToast('⚠️ กรุณาใส่ชื่อสินค้า'); return; }
+  const item={
+    id:nextId++,
+    name,
+    cat:document.getElementById('f-cat').value,
+    unit:document.getElementById('f-unit').value,
+    qty,
+    minQty:parseInt(document.getElementById('f-min').value)||1,
+    note:document.getElementById('f-note').value.trim(),
+  };
+  items.push(item);
+  addLog('add',item,qty,'เพิ่มสินค้าใหม่');
+  closeAdd();
+  render();
+  showToast('✅ เพิ่ม '+name+' แล้ว');
+}
+
+function openUseModal(id){
+  const item=items.find(i=>i.id===id);
+  if(!item) return;
+  currentUseId=id;
+  document.getElementById('u-name').textContent=item.name;
+  document.getElementById('u-current').textContent=item.qty+' '+item.unit;
+  document.getElementById('u-qty').value='1';
+  document.getElementById('u-qty').max=item.qty;
+  document.getElementById('u-note').value='';
+  document.getElementById('modal-use').style.display='flex';
+  setTimeout(()=>document.getElementById('u-qty').focus(),100);
+}
+function closeUse(){ document.getElementById('modal-use').style.display='none'; currentUseId=null; }
+
+function confirmUse(){
+  const item=items.find(i=>i.id===currentUseId);
+  if(!item) return;
+  const q=parseInt(document.getElementById('u-qty').value)||0;
+  const note=document.getElementById('u-note').value.trim();
+  if(q<=0){ showToast('⚠️ ใส่จำนวนที่ถูกต้อง'); return; }
+  item.qty=Math.max(0,item.qty-q);
+  addLog('use',item,q,note);
+  closeUse();
+  render();
+  showToast('✅ ตัดสต็อก '+item.name+' -'+q+' '+item.unit);
+}
+
+function addLog(type,item,qty,note){
+  logs.unshift({id:Date.now(),type,item:item.name,unit:item.unit,qty,note,time:fmtTime(new Date())});
+  if(logs.length>200) logs=logs.slice(0,200);
+}
+
+/* ================================================================
+   TABS
+   ================================================================ */
+function switchTab(name,btn){
+  ['stock','log','guide'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(name==='log') renderLog();
+}
+
+/* ================================================================
+   UTILS
+   ================================================================ */
+function fmtTime(d){
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function p(n){ return String(n).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Enter key in modals
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeAdd(); closeUse();
+  }
+});
+</script>
+</body>
+</html>
